@@ -1,0 +1,9 @@
+.git
+node_modules
+data
+private
+*.sqlite*
+*.csv
+*.log
+.env*
+options.json

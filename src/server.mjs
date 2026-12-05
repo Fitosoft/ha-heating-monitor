@@ -1,0 +1,60 @@
+import {createServer} from 'node:http';
+import {readFileSync,mkdirSync,existsSync} from 'node:fs';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {Monitor,fields,configKeys} from './monitor.mjs';
+import {readInventory} from './ha.mjs';
+import {startArchive} from './archive.mjs';
+
+export function trustedPeer(address,local){return (local?['127.0.0.1','::1']:['172.30.32.2']).includes(address?.replace(/^::ffff:/,''));}
+export function createApp({monitor,local=false,tankConfig,loadInventory=readInventory}={}){
+ const csrf=randomBytes(32).toString('hex');let radiators=[],inventoryStatus='Noch nicht geladen';
+ const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+ return createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
+  function send(status,value){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));}
+  if(!trustedPeer(req.socket.remoteAddress,local))return send(403,{error:'Zugriff nur über Home Assistant'});
+  try{
+   const url=new URL(req.url,'http://localhost');
+   if(req.method==='GET'&&assets[url.pathname]){
+    const [file,type]=assets[url.pathname];res.writeHead(200,{'Content-Type':type});return res.end(readFileSync(new URL('../web/'+file,import.meta.url)));
+   }
+   if(req.method==='GET'&&url.pathname==='/api/bootstrap')return send(200,{fields,configKeys,csrf,latestConfig:monitor.latestConfig(),tankConfigured:!!tankConfig,actor:local?null:req.headers['x-remote-user-display-name']??null});
+   if(req.method==='GET'&&url.pathname==='/api/radiators'){
+    try{radiators=await loadInventory();inventoryStatus='HA-Zuordnung geladen';}catch{radiators=[];inventoryStatus='HA-Zuordnung nicht erreichbar; keine Thermostaterfassung möglich';}
+    return send(200,{radiators,status:inventoryStatus});
+   }
+   if(req.method==='GET'&&url.pathname==='/api/history'){
+    const kind=url.searchParams.get('kind');if(!['measurement','thermostat','tank'].includes(kind))return send(400,{error:'Art ungültig'});
+    return send(200,monitor.history(kind));
+   }
+   if(req.method==='POST'&&url.pathname==='/api/records'){
+    const supplied=String(req.headers['x-csrf-token']??'');
+    if(supplied.length!==csrf.length||!timingSafeEqual(Buffer.from(supplied),Buffer.from(csrf)))return send(403,{error:'Seite neu laden'});
+    if(!req.headers['content-type']?.startsWith('application/json'))return send(415,{error:'JSON erforderlich'});
+    let data='';for await(const chunk of req){data+=chunk;if(Buffer.byteLength(data)>32768)return send(413,{error:'Eingabe zu groß'});}
+    let input;try{input=JSON.parse(data);}catch{return send(400,{error:'JSON ungültig'});}
+    if(!local&&req.headers['x-remote-user-id'])input.actor=String(req.headers['x-remote-user-id']);
+    if(input.kind==='thermostat'){
+     try{radiators=await loadInventory();}catch{return send(503,{error:'HA-Zuordnung nicht erreichbar'});}
+    }
+    try{return send(201,monitor.save(input,{radiators,tankConfig}));}catch{return send(400,{error:'Eingabe prüfen: Zeit mit Offset, gültige Werte, Änderung und Korrekturbezug erforderlich'});}
+   }
+   send(404,{error:'Nicht gefunden'});
+  }catch{if(!res.headersSent)send(500,{error:'Verarbeitung fehlgeschlagen'});else res.end();}
+ });
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ const local=process.env.HEATING_LOCAL==='1';
+ const directory=process.env.HEATING_DATA_DIR??'/data';mkdirSync(directory,{recursive:true});
+ const optionsPath=join(directory,'options.json');
+ const options=existsSync(optionsPath)?JSON.parse(readFileSync(optionsPath,'utf8')):{};
+ const monitor=new Monitor(join(directory,'heating.sqlite'));
+ const tankConfig=options.tank_json?JSON.parse(options.tank_json):undefined;
+ const server=createApp({monitor,local,tankConfig});
+ const stopArchive=startArchive(monitor,options.archive_entities??[]);
+ server.listen(8099,local?'127.0.0.1':'0.0.0.0',()=>console.log('Heating Monitor bereit'));
+ for(const signal of ['SIGINT','SIGTERM'])process.on(signal,async()=>{await stopArchive();server.close(()=>{monitor.close();process.exit(0);});});
+}

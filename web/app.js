@@ -21,6 +21,8 @@ function timeChoice(){
 }
 async function api(path,options){const response=await fetch(path,options);const value=await response.json();if(!response.ok)throw Error(value.error??'Abruf fehlgeschlagen');return value;}
 function environment(){
+ $('environment').hidden=!!bootstrap.appVersion&&!bootstrap.local&&!bootstrap.demo;
+ $('diagnostics').hidden=new URLSearchParams(location.search).get('diagnostics')!=='1';
  $('environment').textContent=!bootstrap.appVersion?'Der lokale Server läuft noch mit einer älteren Version. Bitte in PowerShell mit Strg+C stoppen, denselben Startbefehl erneut ausführen und diese Seite neu laden.':bootstrap.demo?`DEMO · Version ${bootstrap.appVersion} · Nur künstliche Beispiele. Einträge bleiben nur bis zum Beenden und werden nicht mit deinen Messdaten vermischt.`:`${bootstrap.local?'Lokaler Test':'Home Assistant'} · Version ${bootstrap.appVersion}`;
  $('environment').className=bootstrap.demo?'demo-banner':'';
  const archive=bootstrap.archive??{state:'disabled'};
@@ -93,7 +95,12 @@ async function history(version){
 }
 document.querySelectorAll('[data-kind]').forEach(button=>button.addEventListener('click',()=>{kind=button.dataset.kind;render().catch(e=>$('status').textContent=e.message);}));
 $('observedAt').addEventListener('input',timeChoice);
-$('refreshArchive').addEventListener('click',async()=>{try{bootstrap=await api('api/bootstrap');environment();}catch(e){$('archiveState').textContent=e.message;}});
+$('refreshArchive').addEventListener('click',async()=>{
+ $('refreshArchive').disabled=true;$('diagnosticsChecked').textContent='Status wird gelesen …';
+ try{bootstrap=await api('api/bootstrap');environment();$('diagnosticsChecked').textContent=`Status geprüft: ${time(new Date().toISOString())}. Es wurde kein Sensorabruf ausgelöst.`;}
+ catch(e){$('diagnosticsChecked').textContent=e.message;}
+ finally{$('refreshArchive').disabled=false;}
+});
 $('cancelEdit').addEventListener('click',()=>render().catch(e=>$('status').textContent=e.message));
 $('entry').addEventListener('submit',async event=>{
  event.preventDefault();if(!canSave())return;$('save').disabled=true;

@@ -43,3 +43,7 @@ Separate Browser-Testinstanz mit rein künstlichen Daten erfolgreich geprüft, o
 27 native Tests bestanden. Regressionen zunächst fehlgeschlagen: fehlende Tankkonfiguration mit passendem Fehler/Serverversion, isolierte Demo, Discovery-Metadaten und periodischer Archivstatus. Zusätzlich geprüft: realer Scheduler mit simuliertem Zeitablauf exakt 300 s, Fehler und regulärer Wiederanlauf, sicherer Stop, nur ein get_states je Runde, labelbasierte Auswahl/kein fremdes Inventar, explizite Sensoren bei Registry-Ausfall, fehlende Zustände und Slot-Idempotenz.
 
 Browserprüfung der getrennten Demo: Tankfüllhöhe gespeichert und Berechnung/Historie sichtbar; künstlicher Heizkörper samt gültiger Stellung gewählt und Änderung gespeichert; Demo-Banner sichtbar, Archiv ausdrücklich inaktiv. Keine privaten Daten für Browser- oder öffentliche Tests verwendet. Lokale normale Konfiguration bleibt von der Demo getrennt. Reale HA-Verbindung, konkrete Entitätsliste und tatsächlicher Dauerbetrieb/HA-Backup/ARM-Abnahme weiterhin offen; keine Behauptung laufender Live-Archivierung im lokalen Standardtest.
+
+## Diagnose aus der Erfassung entfernen – 0.1.4 (2026-12-07)
+
+27 native Tests weiterhin bestanden; Browserprüfung in getrennter Demo: Diagnose in normaler URL unsichtbar, nur mit diagnostics=1 unter der Historie erreichbar. Statusbutton bestätigt den Prüfzeitpunkt sichtbar und erklärt, dass kein Sensorabruf ausgelöst wurde. Testinstanz beendet. Keine Änderung der HA-Verbindung oder Archivlogik; echte HA-Abnahme weiterhin offen.

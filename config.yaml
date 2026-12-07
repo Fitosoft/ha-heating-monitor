@@ -1,5 +1,5 @@
 name: Heating Monitor
-version: "0.1.3"
+version: "0.1.4"
 slug: ha_heating_monitor
 description: Heizungsbeobachtungen und langfristiges Sensorarchiv
 url: https://github.com/Fitosoft/ha-heating-monitor

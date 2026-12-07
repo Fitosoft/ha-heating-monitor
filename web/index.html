@@ -2,7 +2,6 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Heating Monitor</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
 <body><main><h1>Heating Monitor</h1><p>Beobachten und erfassen</p>
 <p id="environment" role="status"></p>
-<details><summary>Automatische HA-Daten</summary><p id="archiveState"></p><button id="refreshArchive" type="button">Archivstatus aktualisieren</button></details>
 <nav aria-label="Erfassung"><button data-kind="measurement">Messprotokoll</button><button data-kind="thermostat">Thermostat</button><button data-kind="tank">Tankstand</button></nav>
 <h2 id="title">Messprotokoll</h2><p id="status" role="status" aria-live="polite"></p>
 <form id="entry"><label>Beobachtet am<input id="observedAt" type="datetime-local" step="0.001" required aria-describedby="time-help"></label><small id="time-help">Österreichische Zeit · Sommer- und Winterzeit automatisch.</small>
@@ -11,4 +10,5 @@
 <input id="supersedes" type="hidden"><p id="editHint" hidden>Korrektur der ausgewählten Beobachtung. Das Original bleibt erhalten.</p>
 <output id="calculated"></output><button type="submit" id="save">Speichern</button><button type="button" id="cancelEdit" hidden>Bearbeiten abbrechen</button></form>
 <h2>Letzte Einträge</h2><p>Originale und Korrekturen bleiben sichtbar.</p><div id="history"></div>
+<details id="diagnostics" hidden><summary>Technische Diagnose</summary><p>Diese Anzeige liest nur den vorhandenen Archivstatus. Sie stellt keine HA-Verbindung her und startet keinen Sensorabruf.</p><p id="archiveState"></p><button id="refreshArchive" type="button">Diagnosestatus neu lesen</button><p id="diagnosticsChecked" role="status" aria-live="polite"></p></details>
 </main></body></html>

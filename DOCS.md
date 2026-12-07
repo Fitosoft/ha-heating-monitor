@@ -34,6 +34,8 @@ Bei Discovery Raum-/Geschoss-/Geräte-ID und Raumname je Snapshot erhalten; Enti
 
 Bei Registry-Ausfall können ausdrücklich konfigurierte Entitäten weiter archiviert werden; fehlende Discovery wird im Status gekennzeichnet. Bei Zustandsabrufausfall erfolgt im nächsten regulären Intervall ein neuer Versuch, ohne erfundene Nachholung. Der Bereich „Automatische HA-Daten“ zeigt deaktiviert/wartend/ohne Auswahl/Fehler/laufend, Anzahl und letzten erfolgreichen Abruf. „Archivstatus aktualisieren“ liest nur den App-Status und erzwingt keinen Sensorabruf. In der lokalen Standardinstanz ohne Supervisor-Verbindung ist das Archiv nicht live aktiv; in der Demo bleibt es aus. Historiennachholung bleibt separat offen.
 
+Seit 0.1.4 wird diese technische Statusanzeige ausschließlich bei explizitem URL-Parameter diagnostics=1 unter der Historie angezeigt. In der normalen Erfassung, lokal und produktiv, gibt es keine Archivbox und keinen Statusbutton. Die Diagnoseabfrage bestätigt ihren Zeitpunkt sichtbar und erklärt, dass keine Verbindung/Sensorabfrage gestartet wird. Gesunde HA-Normalansicht ohne technische Versionszeile. Das ist eine Darstellungsentscheidung und keine Zugriffskontrolle oder Abschaltung des Archivjobs.
+
 Fachlich vorzusehen: Außentemperatur-Referenz und getrennte experimentelle Vergleichsquellen ausdrücklich auswählen; freigegebenes Raumklima (Temperatur/Feuchte, bei Bedarf Luftqualität) nach HA-Label; markierte Heizkörperhelfer als Kontext. Anlagentemperaturen/Druck/Brenner/Pumpen/BW270 nur dann automatisch, wenn echte verifizierte HA-Entitäten existieren. Bis dahin manuelle Erfassung. Persönliche IDs und konkrete Abnahmeliste bleiben privat.
 
 ## HA und Sicherheit

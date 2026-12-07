@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 – 2026-12-07
+
+- Technische Archivbox und Statusbutton aus der normalen Erfassung entfernen; Diagnose nur bei ausdrücklich geöffnetem ?diagnostics=1 unter der Historie.
+- Diagnosezweck erklären und Statusabfrage mit sichtbarem Prüfzeitpunkt bestätigen. Keine Sensorabfrage oder Aktivierung dadurch.
+- Technische Versionszeile im normalen HA-Modus ausblenden; Demo-/lokale Hinweise erhalten.
+- Unterschied zwischen normalem lokalen Start, getrennter Demo und echter HA-Anbindung klar dokumentieren.
+
 ## 0.1.3 – 2026-12-07
 
 - Tankkonfiguration vor Eingabe prüfen und verständliche Fehler statt pauschaler Meldung anzeigen.

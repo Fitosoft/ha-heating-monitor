@@ -2,7 +2,7 @@
 
 Frühes Grundgerüst einer lesenden Home-Assistant-App: Heizungsbeobachtungen erfassen, Thermostatänderungen protokollieren und Tankstände berechnen. Keine Heizungssteuerung.
 
-Version 0.1.2 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
+Version 0.1.3 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
 
 - Drei getrennte mobile Eingaben, 20 aktive optionale Messfelder nach Ableseort gruppiert, Taupunkt und Spreizung getrennt berechnet. Historische SQS3-Werte bleiben erhalten.
 - SQLite unter `/data/heating.sqlite`, Originale und Korrekturen bleiben erhalten.
@@ -10,7 +10,7 @@ Version 0.1.2 ist ein Entwicklungsstand, noch nicht für die produktive Installa
 - Österreichische Sommer-/Winterzeit automatisch, keine normale Zeitzonenauswahl.
 - Letzte bekannte Konfiguration mit Zeitpunkt anzeigen; erst bewusste Auswahl erfasst sie neu, ohne zusätzliche Checkboxen. Anlagendruck wird nicht vorbelegt.
 - Thermostate aus HA-Räumen und markierten Heizkörpern; ausschließlich Änderungshistorie, keine HA-Schreibbefehle.
-- Alle fünf Minuten vorhandene ausgewählte HA-Sensorzustände archivieren, ohne Geräteaktualisierung.
+- Alle fünf Minuten freigegebene HA-Zustände in der eigenen SQLite archivieren: Raumklima und Heizkörperhelfer über HA-Labels sowie ausdrücklich ausgewählte Messentitäten. Ohne Geräteaktualisierung, mit Raum-/Quellzeitinformationen und sichtbarem Archivstatus.
 - Öffentlicher Code und synthetische Tests; persönliche Konfiguration und Beobachtungen bleiben lokal.
 
 ## Entwicklung
@@ -29,6 +29,16 @@ Lokaler Entwicklungszugang: `http://127.0.0.1:8099`. Entwicklungsmodus bindet au
 Es ist kein npm nötig. Falls Node nicht im Suchpfad liegt, die verwendbare node.exe über ihren vollständigen Pfad aufrufen. Nach Codeänderungen den lokalen Server mit Strg+C stoppen, denselben Startbefehl erneut ausführen und die Seite neu laden. Nicht die index.html über file:// öffnen: Formulare und Speicherung benötigen den Server.
 
 Die lokale Standardinstanz ist noch nicht mit Home Assistant verbunden. Deshalb stehen echte Räume, Heizkörper, gültige Thermostatstellungen und Benutzeridentität erst nach der HA-Anbindung zur Verfügung. Die App zeigt den Grund an und sperrt die Thermostaterfassung statt leerer Auswahllisten.
+
+## Alle Masken ohne HA ausprobieren
+
+```powershell
+node src/demo.mjs
+```
+
+Dann `http://127.0.0.1:8100/` öffnen. Auch hier kann die verfügbare node.exe per vollem Pfad verwendet werden. Die klar gekennzeichnete Demo hat künstliche Heizkörper, gültige Beispielstellungen und einen fiktiven Tank. Alle Einträge bleiben ausschließlich im Arbeitsspeicher bis zum Beenden. Sie liest weder private Optionen noch die bestehende Datenbank und verbindet sich nicht mit Home Assistant.
+
+Die normale lokale Tankmaske benötigt eine gültige private Tankkonfiguration in data/options.json. Ohne diese ist Speichern gesperrt und der Grund sichtbar. Nach dem Neustart zeigt die Seite die laufende Serverversion; fehlt sie, läuft noch ein alter Serverprozess.
 
 [Technik und Abnahme](DOCS.md) · [Prüfstand](docs/verification.md) · [Änderungen](CHANGELOG.md)
 

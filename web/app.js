@@ -20,13 +20,21 @@ function timeChoice(){
  if(ambiguous)candidates.forEach((value,i)=>select.append(new Option(i===0?'Erstes Vorkommen (Sommerzeit)':'Zweites Vorkommen (Winterzeit)',value)));
 }
 async function api(path,options){const response=await fetch(path,options);const value=await response.json();if(!response.ok)throw Error(value.error??'Abruf fehlgeschlagen');return value;}
+function environment(){
+ $('environment').textContent=!bootstrap.appVersion?'Der lokale Server läuft noch mit einer älteren Version. Bitte in PowerShell mit Strg+C stoppen, denselben Startbefehl erneut ausführen und diese Seite neu laden.':bootstrap.demo?`DEMO · Version ${bootstrap.appVersion} · Nur künstliche Beispiele. Einträge bleiben nur bis zum Beenden und werden nicht mit deinen Messdaten vermischt.`:`${bootstrap.local?'Lokaler Test':'Home Assistant'} · Version ${bootstrap.appVersion}`;
+ $('environment').className=bootstrap.demo?'demo-banner':'';
+ const archive=bootstrap.archive??{state:'disabled'};
+ const descriptions={disabled:bootstrap.demo?'In der Demo werden keine Daten aus Home Assistant abgerufen.':'Das HA-Archiv ist noch nicht eingerichtet beziehungsweise nicht verbunden.',waiting:'Der erste Abruf steht noch aus.',empty:'Es wurden noch keine freigegebenen Messwerte für die Archivierung gefunden.',error:'Der letzte HA-Abruf ist fehlgeschlagen. Die Lücke wird nicht mit erfundenen Werten gefüllt.',running:`${archive.entities} HA-Werte werden alle fünf Minuten in der App-Datenbank archiviert.`};
+ $('archiveState').textContent=(descriptions[archive.state]??'Archivstatus unbekannt.')+(archive.lastSuccess?` Letzter erfolgreicher Abruf: ${time(archive.lastSuccess)}.`:'')+(archive.discoveryAvailable===false?' Die automatische Raum-/Heizkörperzuordnung ist derzeit nicht erreichbar.':'');
+}
+function canSave(){return !!bootstrap.appVersion&&(kind!=='tank'||bootstrap.tankConfigured||!!editing)&&(kind!=='thermostat'||!!$('radiator'));}
 async function render(row=null){
  const version=++renderVersion;editing=row;if(row)kind=row.kind;
  $('fields').replaceChildren();$('status').textContent='';$('calculated').textContent='';$('title').textContent={measurement:'Messprotokoll',thermostat:'Thermostatänderung',tank:'Tankstand'}[kind];
  const defaults=formDefaults(row,bootstrap.actor);
  $('observedAt').value=defaults.localTime;referenceTime=new Date(defaults.localTime+defaults.offset).toISOString();timeChoice();$('supersedes').value=defaults.supersedes;
  $('actor').value=defaults.actor;$('note').value=defaults.note;requestId=crypto.randomUUID();
- $('editHint').hidden=!row;$('cancelEdit').hidden=!row;$('save').textContent=row?'Korrektur speichern':'Speichern';$('save').disabled=false;
+ $('editHint').hidden=!row;$('cancelEdit').hidden=!row;$('save').textContent=row?'Korrektur speichern':'Speichern';environment();$('save').disabled=!canSave();
  if(kind==='measurement'){
   $('fields').append(node('p','Alle Angaben sind optional. Eine Auswahl bedeutet: für diese Beobachtung abgelesen. Ein angezeigter letzter Stand wird nicht automatisch neu erfasst.'));
   const groups=row?.values?.valveScale!==undefined?[...measurementGroups,{title:'Historischer Zusatzwert',fields:[['valveScale','SQS3 Skalenwert (nicht mehr Teil neuer Messungen)']]}]:measurementGroups;
@@ -46,7 +54,7 @@ async function render(row=null){
  }
  if(kind==='tank'){
   const height=addField('height','Füllhöhe cm',null,0);if(row)height.value=row.height;
-  if(!bootstrap.tankConfigured&&!row)$('status').textContent='Tankberechnung benötigt zuerst die private Tankkonfiguration.';
+  if(!bootstrap.tankConfigured&&!row)$('status').textContent='Die Tankwerte sind noch nicht eingerichtet. Erst die Tankkonfiguration ergänzen und den lokalen Server neu starten; danach ist Speichern möglich.';
  }
  if(kind==='thermostat'){
   $('status').textContent='HA-Zuordnung wird geladen …';
@@ -60,7 +68,7 @@ async function render(row=null){
     const positions=()=>{value.replaceChildren(new Option('Bitte wählen',''));for(const p of radiators.find(r=>r.entity_id===select.value)?.options??[])value.append(new Option(p,p));};
     select.addEventListener('change',positions);
     if(row){select.value=row.entityId;positions();value.value=row.value;}
-    $('save').disabled=false;
+    $('save').disabled=!canSave();
    }
   }catch(e){if(version!==renderVersion)return;$('status').textContent=e.message;}
  }
@@ -85,9 +93,10 @@ async function history(version){
 }
 document.querySelectorAll('[data-kind]').forEach(button=>button.addEventListener('click',()=>{kind=button.dataset.kind;render().catch(e=>$('status').textContent=e.message);}));
 $('observedAt').addEventListener('input',timeChoice);
+$('refreshArchive').addEventListener('click',async()=>{try{bootstrap=await api('api/bootstrap');environment();}catch(e){$('archiveState').textContent=e.message;}});
 $('cancelEdit').addEventListener('click',()=>render().catch(e=>$('status').textContent=e.message));
 $('entry').addEventListener('submit',async event=>{
- event.preventDefault();$('save').disabled=true;
+ event.preventDefault();if(!canSave())return;$('save').disabled=true;
  try{
   const entry={id:requestId,kind,observedAt:resolveViennaTime($('observedAt').value,$('timeOccurrence').value||referenceTime)};
   entry.actor=$('actor').value;if($('note').value)entry.note=$('note').value;if($('supersedes').value)entry.supersedes=$('supersedes').value;
@@ -101,6 +110,6 @@ $('entry').addEventListener('submit',async event=>{
   const result=await api('api/records',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':bootstrap.csrf},body:JSON.stringify(entry)});
   bootstrap=await api('api/bootstrap');$('note').value='';await render();$('status').textContent='Gespeichert.';
   $('calculated').textContent=calculation(result.calculated);
- }catch(e){$('status').textContent=e.message;}finally{$('save').disabled=kind==='thermostat'&&!$('radiator');}
+ }catch(e){$('status').textContent=e.message;}finally{$('save').disabled=!canSave();}
 });
 try{bootstrap=await api('api/bootstrap');await render();}catch(e){$('status').textContent=e.message;}

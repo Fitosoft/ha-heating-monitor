@@ -12,6 +12,15 @@ test('trusted Ingress user preloads person; explicit observer survives with sepa
  assert.deepEqual(attributeSubmission({},headers,false),{actor:'Demo User',submittedBy:'demo-id'});
  assert.deepEqual(attributeSubmission({submittedBy:'forged'},headers,true),{});
 });
+test('tank missing or invalid setup has actionable status; valid setup accepts a height',async()=>{
+ const monitor=new Monitor(':memory:');const server=createApp({monitor,local:true});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base=`http://127.0.0.1:${server.address().port}/`;
+ try{
+  const setup=await fetch(base+'api/bootstrap').then(r=>r.json());assert.equal(setup.tankConfigured,false);assert.equal(typeof setup.appVersion,'string');
+  const response=await fetch(base+'api/records',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':setup.csrf},body:JSON.stringify({id:'missing-tank',kind:'tank',observedAt:'2026-01-02T18:00:00+01:00',height:40})});
+  assert.equal(response.status,409);assert.match((await response.json()).error,/Tankkonfiguration/);
+ }finally{await new Promise(resolve=>server.close(resolve));monitor.close();}
+});
 test('all three correction flows preserve originals and serve the form module',async()=>{
  const monitor=new Monitor(':memory:');
  const radiators=[{entity_id:'input_select.heizung_hk_demo',options:['1','2','3']}];

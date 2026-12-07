@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 – 2026-12-07
+
+- Tankkonfiguration vor Eingabe prüfen und verständliche Fehler statt pauschaler Meldung anzeigen.
+- Getrennte lokale Demo für alle drei Masken: künstliche Heizkörper/Tank, nur Arbeitsspeicher, keine echten Daten oder HA-Verbindung.
+- Laufende Serverversion und sichtbaren Archivstatus ergänzen; veralteten Serverprozess erkennen.
+- 5-Minuten-Archiv um labelbasierte Raumklima-/Heizkörperauswahl, Raum-/Geräte-/Geschossmetadaten und zusätzliche Zustandsarten erweitern. Ein get_states je Runde, keine Sensoraktualisierung.
+- Fehler/Wiederanlauf, Dublettenschutz pro Slot und explizite Sensoren bei Registry-Ausfall getestet.
+
 ## 0.1.2 – 2026-12-07
 
 - Messformular nach LOGON, Kessel/Brenner, Leitungen/Pumpe, BW270, Heizraum, Außen und Heizöl gruppiert; Tag-/Nachtbetrieb direkt bei LOGON.

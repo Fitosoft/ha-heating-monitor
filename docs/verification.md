@@ -25,3 +25,9 @@ In der lokalen Testinstanz eine künstliche Teilmessung (10 °C, 50 % rF) gespei
 - Private Migration, Export, Recorder-Nachholung und vollständige V1-Abnahme.
 
 Mock-/HTTP-Tests sind kein Hardware- oder Ingress-Nachweis.
+
+## Nachprüfung 2026-12-07 – Vorbelegung und Bearbeiten (0.1.1)
+
+18 native Tests auf Node 24.22.3 bestanden. Neue Tests zuerst fehlgeschlagen: Formularvorgaben/-zeit, Korrekturbezug, Beobachter/Übermittler und Tankkalibrierung. Zusätzlicher HTTP-Test für Korrektur aller drei Eintragsarten einschließlich Wiederholung, unveränderter Originale und Auslieferung des Formularmoduls. Winter-/Sommerzeit und beide Vorkommen der doppelten Herbststunde sowie Millisekunden geprüft. Keine privaten Rohdaten verwendet.
+
+Die erneute interaktive Browserprüfung konnte wegen Zeitüberschreitung beim lokalen Testserver nicht abgeschlossen werden. Daher noch kein neuer visueller oder Mobilnachweis und weiterhin keine echte HA-Ingress-Abnahme. Die Browserprüfung vom 05.12. bezieht sich auf den damaligen Stand.

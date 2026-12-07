@@ -1,7 +1,40 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { Monitor } from '../src/monitor.mjs';
-import { createApp, trustedPeer } from '../src/server.mjs';
+import { createApp, trustedPeer, userIdentity, attributeSubmission } from '../src/server.mjs';
+test('trusted Ingress user preloads person; explicit observer survives with separate editor identity',()=>{
+ const headers={'x-remote-user-id':'demo-id','x-remote-user-display-name':'Demo User'};
+ assert.deepEqual(userIdentity(headers,false),{id:'demo-id',name:'Demo User'});
+ assert.equal(userIdentity(headers,true),null);
+ assert.equal(userIdentity({},false),null);
+ assert.equal(userIdentity({'x-remote-user-id':'demo-id'},false).name,'demo-id');
+ assert.deepEqual(attributeSubmission({actor:'Original Observer',submittedBy:'forged'},headers,false),{actor:'Original Observer',submittedBy:'demo-id'});
+ assert.deepEqual(attributeSubmission({},headers,false),{actor:'Demo User',submittedBy:'demo-id'});
+ assert.deepEqual(attributeSubmission({submittedBy:'forged'},headers,true),{});
+});
+test('all three correction flows preserve originals and serve the form module',async()=>{
+ const monitor=new Monitor(':memory:');
+ const radiators=[{entity_id:'input_select.heizung_hk_demo',options:['1','2','3']}];
+ const tankConfig={height:100,litresPerCm:10,offset:0,unusable:100,reserve:200,buffer:50};
+ const server=createApp({monitor,local:true,tankConfig,loadInventory:async()=>radiators});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base=`http://127.0.0.1:${server.address().port}/`;
+ try{
+  const module=await fetch(base+'form.mjs');assert.equal(module.status,200);assert.match(module.headers.get('content-type'),/javascript/);
+  const {csrf}=await fetch(base+'api/bootstrap').then(r=>r.json());
+  const original={observedAt:'2026-01-02T17:00:00Z',actor:'Demo Observer',note:'Synthetic'};
+  const entries=[{...original,id:'m-original',kind:'measurement',values:{flow:40,return:35,pumpSetting:'B'},confirmed:['pumpSetting']},{...original,id:'t-original',kind:'tank',height:50},{...original,id:'r-original',kind:'thermostat',entityId:radiators[0].entity_id,value:'2'}];
+  const post=entry=>fetch(base+'api/records',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(entry)});
+  for(const entry of entries){
+   assert.equal((await post(entry)).status,201);
+   const correction={...entry,id:entry.id+'-fixed',supersedes:entry.id,note:'Corrected'};
+   assert.equal((await post(correction)).status,201);
+   assert.equal((await post(correction)).status,201);
+   const rows=await fetch(base+'api/history?kind='+entry.kind).then(r=>r.json());
+   assert.equal(rows.length,2);assert.equal(rows[0].supersedes,entry.id);assert.equal(rows[0].observedAt,entry.observedAt.replace('Z','.000Z'));assert.equal(rows[0].actor,entry.actor);assert.equal(rows[1].note,'Synthetic');
+  }
+ }finally{await new Promise(resolve=>server.close(resolve));monitor.close();}
+});
 test('Ingress accepts Supervisor only; forwarded headers cannot grant access',()=>{
  assert.equal(trustedPeer('172.30.32.2',false),true);
  assert.equal(trustedPeer('::ffff:172.30.32.2',false),true);

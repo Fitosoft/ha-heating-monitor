@@ -63,6 +63,7 @@ export class Monitor {
     const kind=input.kind??'measurement';
     const e={id:input.id,kind,observedAt:instant(input.observedAt),source:'manual'};
     if(input.actor!==undefined){if(typeof input.actor!=='string'||input.actor.length>100)throw Error('Person ungültig');e.actor=input.actor;}
+    if(input.submittedBy!==undefined){if(typeof input.submittedBy!=='string'||input.submittedBy.length>100)throw Error('Benutzer ungültig');e.submittedBy=input.submittedBy;}
     if(input.note!==undefined){if(typeof input.note!=='string'||input.note.length>4000)throw Error('Bemerkung zu lang');e.note=input.note;}
     if(input.supersedes){
       const prior=this.db.prepare('SELECT kind FROM records WHERE id=?').get(input.supersedes);
@@ -87,7 +88,8 @@ export class Monitor {
       if(e.fieldTimes.flow!==e.fieldTimes.return)delete e.calculated.spread;
       if(e.fieldTimes.roomTemperature!==e.fieldTimes.humidity)delete e.calculated.dewPoint;
     }else if(kind==='tank'){
-      e.height=input.height;e.calibration={...tankConfig};e.calculated=tank(e.height,tankConfig);
+      const calibration=e.supersedes?JSON.parse(this.db.prepare('SELECT payload FROM records WHERE id=?').get(e.supersedes).payload).calibration:tankConfig;
+      e.height=input.height;e.calibration={...calibration};e.calculated=tank(e.height,calibration);
     }else if(kind==='thermostat'){
       const r=radiators.find(r=>r.entity_id===input.entityId);
       if(!r||!r.options.includes(input.value))throw Error('Heizkörper oder Stellung ungültig');

@@ -8,9 +8,18 @@ import {readInventory} from './ha.mjs';
 import {startArchive} from './archive.mjs';
 
 export function trustedPeer(address,local){return (local?['127.0.0.1','::1']:['172.30.32.2']).includes(address?.replace(/^::ffff:/,''));}
+export function userIdentity(headers,local){
+ if(local||!headers['x-remote-user-id'])return null;
+ return {id:String(headers['x-remote-user-id']),name:String(headers['x-remote-user-display-name']??headers['x-remote-user-name']??headers['x-remote-user-id'])};
+}
+export function attributeSubmission(input,headers,local){
+ const result={...input},user=userIdentity(headers,local);delete result.submittedBy;
+ if(user){result.submittedBy=user.id;if(result.actor===undefined)result.actor=user.name;}
+ return result;
+}
 export function createApp({monitor,local=false,tankConfig,loadInventory=readInventory}={}){
  const csrf=randomBytes(32).toString('hex');let radiators=[],inventoryStatus='Noch nicht geladen';
- const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+ const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/form.mjs':['form.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
  return createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
@@ -21,7 +30,7 @@ export function createApp({monitor,local=false,tankConfig,loadInventory=readInve
    if(req.method==='GET'&&assets[url.pathname]){
     const [file,type]=assets[url.pathname];res.writeHead(200,{'Content-Type':type});return res.end(readFileSync(new URL('../web/'+file,import.meta.url)));
    }
-   if(req.method==='GET'&&url.pathname==='/api/bootstrap')return send(200,{fields,configKeys,csrf,latestConfig:monitor.latestConfig(),tankConfigured:!!tankConfig,actor:local?null:req.headers['x-remote-user-display-name']??null});
+   if(req.method==='GET'&&url.pathname==='/api/bootstrap')return send(200,{fields,configKeys,csrf,latestConfig:monitor.latestConfig(),tankConfigured:!!tankConfig,actor:userIdentity(req.headers,local)?.name??null});
    if(req.method==='GET'&&url.pathname==='/api/radiators'){
     try{radiators=await loadInventory();inventoryStatus='HA-Zuordnung geladen';}catch{radiators=[];inventoryStatus='HA-Zuordnung nicht erreichbar; keine Thermostaterfassung möglich';}
     return send(200,{radiators,status:inventoryStatus});
@@ -36,7 +45,8 @@ export function createApp({monitor,local=false,tankConfig,loadInventory=readInve
     if(!req.headers['content-type']?.startsWith('application/json'))return send(415,{error:'JSON erforderlich'});
     let data='';for await(const chunk of req){data+=chunk;if(Buffer.byteLength(data)>32768)return send(413,{error:'Eingabe zu groß'});}
     let input;try{input=JSON.parse(data);}catch{return send(400,{error:'JSON ungültig'});}
-    if(!local&&req.headers['x-remote-user-id'])input.actor=String(req.headers['x-remote-user-id']);
+    if(!input||typeof input!=='object'||Array.isArray(input))return send(400,{error:'Eingabe ungültig'});
+    input=attributeSubmission(input,req.headers,local);
     if(input.kind==='thermostat'){
      try{radiators=await loadInventory();}catch{return send(503,{error:'HA-Zuordnung nicht erreichbar'});}
     }

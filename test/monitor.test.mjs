@@ -68,3 +68,12 @@ test('corrections replace configuration, paired values have independent times',(
   assert.throws(()=>m.save(entry('date',{flow:42},{observedAt:'2026-02-30T10:00:00Z'})),/Zeit/);
  }finally{m.close();}
 });
+test('editing tank observation preserves original calibration and observer, editor recorded separately',()=>{
+ const m=new Monitor(':memory:');const calibration={height:100,litresPerCm:10,offset:0,unusable:100,reserve:200,buffer:50};
+ try{
+  m.save({id:'tank-original',kind:'tank',observedAt:at,height:50,actor:'Observer'},{tankConfig:calibration});
+  m.save({id:'tank-corrected',kind:'tank',observedAt:at,height:51,actor:'Observer',submittedBy:'editor-id',supersedes:'tank-original'},{tankConfig:{...calibration,offset:-10}});
+  const [corrected,original]=m.history('tank');assert.equal(corrected.calculated.total,510);assert.equal(original.calculated.total,500);
+  assert.equal(corrected.actor,'Observer');assert.equal(corrected.submittedBy,'editor-id');assert.equal(corrected.supersedes,original.id);
+ }finally{m.close();}
+});

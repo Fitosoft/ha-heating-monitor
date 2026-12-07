@@ -3,9 +3,9 @@
 <body><main><h1>Heating Monitor</h1><p>Beobachten und erfassen</p>
 <nav aria-label="Erfassung"><button data-kind="measurement">Messprotokoll</button><button data-kind="thermostat">Thermostat</button><button data-kind="tank">Tankstand</button></nav>
 <h2 id="title">Messprotokoll</h2><p id="status" role="status" aria-live="polite"></p>
-<form id="entry"><label>Beobachtet am<input id="observedAt" type="datetime-local" step="1" required aria-describedby="time-help"></label><label>Zeitzone<select id="offset"><option value="+01:00">MEZ (Winterzeit)</option><option value="+02:00">MESZ (Sommerzeit)</option></select></label><small id="time-help">Datum und Uhrzeit in Wien. Bei der Zeitumstellung die passende Sommer- oder Winterzeit wählen.</small>
+<form id="entry"><label>Beobachtet am<input id="observedAt" type="datetime-local" step="0.001" required aria-describedby="time-help"></label><label>Zeitzone<select id="offset"><option value="+01:00">MEZ (Winterzeit)</option><option value="+02:00">MESZ (Sommerzeit)</option></select></label><small id="time-help">Datum und Uhrzeit in Wien. Bei der Zeitumstellung die passende Sommer- oder Winterzeit wählen.</small>
 <div id="fields"></div><label>Person (optional)<input id="actor" maxlength="100"></label><label>Bemerkung<input id="note" maxlength="4000"></label>
-<details><summary>Korrektur eines vorhandenen Eintrags</summary><label>Original-ID<input id="supersedes"></label><p>Original bleibt erhalten. Der neue Eintrag ersetzt die gesamte Beobachtung.</p></details>
-<output id="calculated"></output><button type="submit" id="save">Speichern</button></form>
+<input id="supersedes" type="hidden"><p id="editHint" hidden>Korrektur der ausgewählten Beobachtung. Das Original bleibt erhalten.</p>
+<output id="calculated"></output><button type="submit" id="save">Speichern</button><button type="button" id="cancelEdit" hidden>Bearbeiten abbrechen</button></form>
 <h2>Letzte Einträge</h2><p>Originale und Korrekturen bleiben sichtbar.</p><div id="history"></div>
 </main></body></html>

@@ -14,6 +14,8 @@ Konfigurationsvorbelegung: LOGON-Modus, Pumpeneinstellung und BW270-Energieart, 
 
 POST api/records erwartet id, kind und observedAt mit Offset. Bei measurement zusätzlich values und optional confirmed/fieldTimes; tank: height; thermostat: entityId/value. Wiederholung derselben ID und desselben Inhalts ist idempotent. Veränderte Nutzlast unter gleicher ID wird zurückgewiesen. Korrektur über supersedes ersetzt eine gesamte Beobachtung; keine Löschung. Korrekturketten bleiben sichtbar. Aktuelle Konfiguration ignoriert ersetzte Beobachtungen. Die einfache Historie zeigt zuletzt 100 Einträge; Filter/Export/Paginierung folgen vor V1.
 
+Seit 0.1.1 öffnet „Bearbeiten“ am Historieneintrag die passende Maske mit ursprünglichen Werten, Beobachtungszeit einschließlich Sommer-/Winterzeit, Person und Bemerkung. Der Originalbezug wird unsichtbar automatisch gesetzt. Speichern erzeugt eine neue Korrektur-ID; Originale werden nicht überschrieben. Abbrechen, Maskenwechsel und erfolgreiches Speichern setzen aktuelle Zeit und angemeldete Person für einen neuen Eintrag. Bestehende individuelle fieldTimes bleiben beim Korrigieren erhalten, solange der gemeinsame Beobachtungszeitpunkt unverändert bleibt; bei einer Zeitkorrektur gilt der neue Zeitpunkt für alle eingegebenen Werte. Ursprünglich enthaltene Konfigurationsfelder sind im Korrekturformular als historische Bestandteile markiert, fehlende werden nicht mit aktueller Konfiguration aufgefüllt. Tankkorrekturen behalten die ursprüngliche Kalibrierung. Thermostatkorrekturen benötigen weiterhin eine verfügbare gültige HA-Zuordnung.
+
 ## Private Optionen
 
 HA verwaltet /data/options.json. tank_json ist eine JSON-Zeichenfolge mit height (cm), litresPerCm, offset (cm), unusable, reserve und buffer (Liter). Beispiel ausschließlich künstlich:
@@ -31,6 +33,8 @@ archive_entities ist eine Liste von sensor.* IDs, leer als Standard. Alle 300 s 
 Nur feste WebSocket-Lesebefehle: get_states und Entity-/Device-/Area-/Label-Registry list. Verbindung ws://supervisor/core/websocket mit SUPERVISOR_TOKEN ausschließlich serverseitig. Technische Tokenrechte sind breiter als die App-Funktion; kein frei zugänglicher Command-Proxy. HA ist führend für Räume und Heizkörper: input_select.heizung_hk_* mit Label „Heizung – Heizkörper“, Entity-Bereich vor Gerätebereich. App erfasst manuelle Stellung, verändert das input_select nicht. Im Moment werden Entity-Labels ausgewertet; Geräte-/Bereichslabels werden nicht automatisch als Freigabe geerbt.
 
 Ingress ausschließlich vom Socket-Peer 172.30.32.2, keine Vertrauensentscheidung aus X-Forwarded-For. Relative Web-URLs, kein Host-Portmapping. X-Remote-User-Id wird nur im Ingress-Modus vertraut, sonst Person unbekannt/optionale Eingabe. Kioskkonto ist keine individuelle Personenidentifikation. Zufälliger CSRF-Token für JSON-Schreibzugriff, CSP und begrenzte Eingabegröße. Keine Tokens/Personendaten in Logs. Ohne Registry-Verbindung keine Thermostaterfassung.
+
+Personenvorbelegung: mit vertrauenswürdigem X-Remote-User-Id wird Displayname, sonst Benutzername, sonst ID angeboten. Ohne Benutzer-ID und im lokalen Entwicklungsmodus wird kein Header als Benutzeridentität verwendet. actor ist die ausdrücklich sichtbare, änderbare beobachtende Person; submittedBy hält separat die serverseitig gesetzte Ingress-Benutzer-ID der Übermittlung fest und lässt sich über HTTP nicht vorgeben. Beim Bearbeiten bleibt actor aus der ursprünglichen Beobachtung erhalten, auch wenn eine andere Person korrigiert.
 
 ## Recorder-Nachholung geprüft, noch nicht aktiviert
 

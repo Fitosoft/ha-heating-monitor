@@ -2,10 +2,11 @@
 
 Frühes Grundgerüst einer lesenden Home-Assistant-App: Heizungsbeobachtungen erfassen, Thermostatänderungen protokollieren und Tankstände berechnen. Keine Heizungssteuerung.
 
-Version 0.1.0 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
+Version 0.1.1 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
 
 - Drei getrennte mobile Eingaben, 21 optionale Messfelder, Taupunkt und Spreizung getrennt berechnet.
 - SQLite unter `/data/heating.sqlite`, Originale und Korrekturen bleiben erhalten.
+- Neue Einträge mit aktueller Wiener Zeit und HA-Benutzer; „Bearbeiten“ übernimmt Werte, ursprünglichen Zeitpunkt, beobachtende Person und Originalbezug automatisch. Abbrechen kehrt zur neuen Erfassung zurück.
 - Konfiguration nur nach ausdrücklicher Bestätigung neu protokollieren; Anlagendruck wird nicht vorbelegt.
 - Thermostate aus HA-Räumen und markierten Heizkörpern; ausschließlich Änderungshistorie, keine HA-Schreibbefehle.
 - Alle fünf Minuten vorhandene ausgewählte HA-Sensorzustände archivieren, ohne Geräteaktualisierung.

@@ -1,1 +1,1 @@
-{"name":"ha-heating-monitor","version":"0.1.1","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"test":"node --test","start":"node src/server.mjs"}}
+{"name":"ha-heating-monitor","version":"0.1.2","private":true,"type":"module","engines":{"node":">=22.13"},"scripts":{"test":"node --test","start":"node src/server.mjs"}}

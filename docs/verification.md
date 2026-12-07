@@ -31,3 +31,9 @@ Mock-/HTTP-Tests sind kein Hardware- oder Ingress-Nachweis.
 18 native Tests auf Node 24.22.3 bestanden. Neue Tests zuerst fehlgeschlagen: Formularvorgaben/-zeit, Korrekturbezug, Beobachter/Übermittler und Tankkalibrierung. Zusätzlicher HTTP-Test für Korrektur aller drei Eintragsarten einschließlich Wiederholung, unveränderter Originale und Auslieferung des Formularmoduls. Winter-/Sommerzeit und beide Vorkommen der doppelten Herbststunde sowie Millisekunden geprüft. Keine privaten Rohdaten verwendet.
 
 Die erneute interaktive Browserprüfung konnte wegen Zeitüberschreitung beim lokalen Testserver nicht abgeschlossen werden. Daher noch kein neuer visueller oder Mobilnachweis und weiterhin keine echte HA-Ingress-Abnahme. Die Browserprüfung vom 05.12. bezieht sich auf den damaligen Stand.
+
+## Nachprüfung 2026-12-07 – Formularfeedback (0.1.2)
+
+22 native Tests bestanden. Neue Tests zunächst fehlgeschlagen: automatische Auflösung österreichischer Sommer-/Winterzeit, nicht existierende Frühjahrszeit, beide doppelten Herbststunden, Gruppierung von 20 aktiven Feldern ohne SQS3, explizite Auswahl statt Bestätigungscheckboxen und differenzierte Thermostatdiagnose.
+
+Separate Browser-Testinstanz mit rein künstlichen Daten erfolgreich geprüft, ohne die vom Nutzer gestartete Instanz zu verändern: sieben sichtbare Formulargruppen, keine normale Zeitzonenauswahl, Teilmessung gespeichert ohne alten Pumpenwert/SQS3 zu übernehmen; Bearbeiten erhält historische Pumpen-/SQS3-Werte und Beobachtungszeit, Korrektur erfolgreich gespeichert; bewusst ausgewählter Pumpenwert ohne Checkbox erfasst; Rückfrage nur bei mehrdeutiger manuell eingegebener Herbstuhrzeit; fehlende HA-Anbindung klar angezeigt und Thermostatspeicherung gesperrt. Ansicht visuell kontrolliert, Testinstanz danach beendet. Damit ist der zuvor blockierte lokale Browsernachweis für diese Abläufe erbracht. Keine echte HA-, ARM64- oder Mobilgeräteabnahme.

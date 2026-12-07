@@ -2,12 +2,13 @@
 
 Frühes Grundgerüst einer lesenden Home-Assistant-App: Heizungsbeobachtungen erfassen, Thermostatänderungen protokollieren und Tankstände berechnen. Keine Heizungssteuerung.
 
-Version 0.1.1 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
+Version 0.1.2 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
 
-- Drei getrennte mobile Eingaben, 21 optionale Messfelder, Taupunkt und Spreizung getrennt berechnet.
+- Drei getrennte mobile Eingaben, 20 aktive optionale Messfelder nach Ableseort gruppiert, Taupunkt und Spreizung getrennt berechnet. Historische SQS3-Werte bleiben erhalten.
 - SQLite unter `/data/heating.sqlite`, Originale und Korrekturen bleiben erhalten.
 - Neue Einträge mit aktueller Wiener Zeit und HA-Benutzer; „Bearbeiten“ übernimmt Werte, ursprünglichen Zeitpunkt, beobachtende Person und Originalbezug automatisch. Abbrechen kehrt zur neuen Erfassung zurück.
-- Konfiguration nur nach ausdrücklicher Bestätigung neu protokollieren; Anlagendruck wird nicht vorbelegt.
+- Österreichische Sommer-/Winterzeit automatisch, keine normale Zeitzonenauswahl.
+- Letzte bekannte Konfiguration mit Zeitpunkt anzeigen; erst bewusste Auswahl erfasst sie neu, ohne zusätzliche Checkboxen. Anlagendruck wird nicht vorbelegt.
 - Thermostate aus HA-Räumen und markierten Heizkörpern; ausschließlich Änderungshistorie, keine HA-Schreibbefehle.
 - Alle fünf Minuten vorhandene ausgewählte HA-Sensorzustände archivieren, ohne Geräteaktualisierung.
 - Öffentlicher Code und synthetische Tests; persönliche Konfiguration und Beobachtungen bleiben lokal.
@@ -17,13 +18,17 @@ Version 0.1.1 ist ein Entwicklungsstand, noch nicht für die produktive Installa
 Node >=22.13 (integriertes SQLite ohne zusätzliches Flag), Container Node 24. Keine npm-Abhängigkeiten.
 
 ```powershell
-npm test
+node --test
 $env:HEATING_LOCAL='1'
 $env:HEATING_DATA_DIR="$PWD/data"
-npm start
+node src/server.mjs
 ```
 
 Lokaler Entwicklungszugang: `http://127.0.0.1:8099`. Entwicklungsmodus bindet ausschließlich Loopback. Ohne diesen Modus akzeptiert der Server nur den HA-Supervisor über Ingress. Kein öffentlicher Host-Port ist konfiguriert.
+
+Es ist kein npm nötig. Falls Node nicht im Suchpfad liegt, die verwendbare node.exe über ihren vollständigen Pfad aufrufen. Nach Codeänderungen den lokalen Server mit Strg+C stoppen, denselben Startbefehl erneut ausführen und die Seite neu laden. Nicht die index.html über file:// öffnen: Formulare und Speicherung benötigen den Server.
+
+Die lokale Standardinstanz ist noch nicht mit Home Assistant verbunden. Deshalb stehen echte Räume, Heizkörper, gültige Thermostatstellungen und Benutzeridentität erst nach der HA-Anbindung zur Verfügung. Die App zeigt den Grund an und sperrt die Thermostaterfassung statt leerer Auswahllisten.
 
 [Technik und Abnahme](DOCS.md) · [Prüfstand](docs/verification.md) · [Änderungen](CHANGELOG.md)
 

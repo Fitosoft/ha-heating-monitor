@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 – 2026-12-07
+
+- Messformular nach LOGON, Kessel/Brenner, Leitungen/Pumpe, BW270, Heizraum, Außen und Heizöl gruppiert; Tag-/Nachtbetrieb direkt bei LOGON.
+- Österreichische Zeit automatisch nach Beobachtungsdatum auflösen. Nur bei einer manuell eingegebenen doppelten Herbstuhrzeit nach dem Vorkommen fragen; existierende Zeitstempel bleiben eindeutig.
+- SQS3 aus neuer Erfassung entfernt, historische Werte weiterhin anzeigen und korrigieren.
+- Unklare Bestätigungscheckboxen durch bewusste Dropdownauswahl ersetzen; letzter bekannter Stand mit Zeitpunkt bleibt unverbindlich.
+- Fehlende HA-Anbindung beziehungsweise Heizkörperzuordnung verständlich anzeigen, keine leeren Thermostatlisten anbieten.
+- Lokale Startanleitung funktioniert auch ohne npm.
+
 ## 0.1.1 – 2026-12-07
 
 - „Bearbeiten“ in allen drei Historien: Werte, ursprünglicher Zeitpunkt und Person sowie Originalbezug automatisch übernehmen; Original bleibt unverändert. Bereits ersetzte Einträge verweisen auf die Korrektur.

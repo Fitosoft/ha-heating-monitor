@@ -56,3 +56,14 @@ test('HTTP forms and API: partial save, history, CSRF, unknown actor and invalid
   assert.equal((await fetch(base+'api/records',{method:'POST',headers:{'Content-Type':'text/plain','X-CSRF-Token':bootstrap.csrf},body:'{}'})).status,415);
  }finally{await new Promise(resolve=>server.close(resolve));m.close();}
 });
+test('thermostat endpoint distinguishes disconnected, unassigned and usable inventory',async()=>{
+ const monitor=new Monitor(':memory:');let response=[];
+ const server=createApp({monitor,local:true,loadInventory:async()=>{if(response instanceof Error)throw response;return response;}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base=`http://127.0.0.1:${server.address().port}/`;
+ try{
+  let state=await fetch(base+'api/radiators').then(r=>r.json());assert.equal(state.available,false);assert.match(state.status,/zugeordnet/);
+  response=new Error('offline');state=await fetch(base+'api/radiators').then(r=>r.json());assert.equal(state.available,false);assert.match(state.status,/Lokaler Test/);
+  response=[{entity_id:'input_select.heizung_hk_demo',options:[]}];state=await fetch(base+'api/radiators').then(r=>r.json());assert.equal(state.available,false);
+  response=[{entity_id:'input_select.heizung_hk_demo',options:['1','2']}];state=await fetch(base+'api/radiators').then(r=>r.json());assert.equal(state.available,true);
+ }finally{await new Promise(resolve=>server.close(resolve));monitor.close();}
+});

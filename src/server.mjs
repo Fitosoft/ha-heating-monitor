@@ -32,8 +32,13 @@ export function createApp({monitor,local=false,tankConfig,loadInventory=readInve
    }
    if(req.method==='GET'&&url.pathname==='/api/bootstrap')return send(200,{fields,configKeys,csrf,latestConfig:monitor.latestConfig(),tankConfigured:!!tankConfig,actor:userIdentity(req.headers,local)?.name??null});
    if(req.method==='GET'&&url.pathname==='/api/radiators'){
-    try{radiators=await loadInventory();inventoryStatus='HA-Zuordnung geladen';}catch{radiators=[];inventoryStatus='HA-Zuordnung nicht erreichbar; keine Thermostaterfassung möglich';}
-    return send(200,{radiators,status:inventoryStatus});
+    try{
+     radiators=await loadInventory();
+     const usable=radiators.filter(r=>r.options?.length);
+     inventoryStatus=!radiators.length?'In Home Assistant sind noch keine Heizkörper für die Erfassung zugeordnet.':!usable.length?'Für die zugeordneten Heizkörper sind noch keine gültigen Stellungen verfügbar.':'Heizkörper und Stellungen aus Home Assistant geladen.';
+     return send(200,{radiators,available:!!usable.length,status:inventoryStatus});
+    }catch{radiators=[];inventoryStatus=local?'Lokaler Test ohne Verbindung zu Home Assistant: Räume, Heizkörper und Stellungen können hier noch nicht geladen werden. Die Thermostaterfassung steht nach der HA-Anbindung zur Verfügung.':'Home Assistant ist nicht erreichbar. Die Thermostaterfassung ist vorübergehend nicht verfügbar.';}
+    return send(200,{radiators,available:false,status:inventoryStatus});
    }
    if(req.method==='GET'&&url.pathname==='/api/history'){
     const kind=url.searchParams.get('kind');if(!['measurement','thermostat','tank'].includes(kind))return send(400,{error:'Art ungültig'});

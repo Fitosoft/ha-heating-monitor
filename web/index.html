@@ -3,7 +3,8 @@
 <body><main><h1>Heating Monitor</h1><p>Beobachten und erfassen</p>
 <nav aria-label="Erfassung"><button data-kind="measurement">Messprotokoll</button><button data-kind="thermostat">Thermostat</button><button data-kind="tank">Tankstand</button></nav>
 <h2 id="title">Messprotokoll</h2><p id="status" role="status" aria-live="polite"></p>
-<form id="entry"><label>Beobachtet am<input id="observedAt" type="datetime-local" step="0.001" required aria-describedby="time-help"></label><label>Zeitzone<select id="offset"><option value="+01:00">MEZ (Winterzeit)</option><option value="+02:00">MESZ (Sommerzeit)</option></select></label><small id="time-help">Datum und Uhrzeit in Wien. Bei der Zeitumstellung die passende Sommer- oder Winterzeit wählen.</small>
+<form id="entry"><label>Beobachtet am<input id="observedAt" type="datetime-local" step="0.001" required aria-describedby="time-help"></label><small id="time-help">Österreichische Zeit · Sommer- und Winterzeit automatisch.</small>
+<label id="timeChoice" hidden>Diese Uhrzeit kommt zweimal vor<select id="timeOccurrence"><option value="">Bitte wählen</option></select></label>
 <div id="fields"></div><label>Person (optional)<input id="actor" maxlength="100"></label><label>Bemerkung<input id="note" maxlength="4000"></label>
 <input id="supersedes" type="hidden"><p id="editHint" hidden>Korrektur der ausgewählten Beobachtung. Das Original bleibt erhalten.</p>
 <output id="calculated"></output><button type="submit" id="save">Speichern</button><button type="button" id="cancelEdit" hidden>Bearbeiten abbrechen</button></form>

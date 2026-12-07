@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5 – 2026-12-07
+
+- Standardskala analoger Thermostate um 0, getrennten Frostschutz und Viertelmarken zwischen 1 und 5 ergänzen; auch in der Demo. Keine Viertelwerte zwischen 0/Frostschutz/1.
+- Viertelwerte mit Dezimalkomma auswählen, speichern und bearbeiten; bestehende Historie unverändert erhalten. Keine Umrechnung in Temperaturen oder HA-Schreibbefehle.
+- Gruppenüberschriften im Messformular innerhalb der Karten über den Feldern anzeigen; zugängliche Gruppenbezeichnungen beibehalten.
+
 ## 0.1.4 – 2026-12-07
 
 - Technische Archivbox und Statusbutton aus der normalen Erfassung entfernen; Diagnose nur bei ausdrücklich geöffnetem ?diagnostics=1 unter der Historie.

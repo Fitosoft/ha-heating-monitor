@@ -1,4 +1,5 @@
 import {instant} from './monitor.mjs';
+import {thermostatOptions} from '../web/thermostat.mjs';
 const commands=new Set(['get_states','config/entity_registry/list','config/device_registry/list','config/area_registry/list','config/label_registry/list']);
 export async function readCommand(type,{token=process.env.SUPERVISOR_TOKEN,WebSocketClass=WebSocket}={}){
  if(!commands.has(type))throw Error('Kein erlaubter Lesebefehl');
@@ -24,7 +25,7 @@ export function inventory({entities,devices,areas,labels,states}){
  return entities.filter(e=>!e.disabled_by&&e.entity_id.startsWith('input_select.heizung_hk_')&&e.labels?.includes(label)).map(e=>{
   const state=states.find(s=>s.entity_id===e.entity_id),device=devices.find(d=>d.id===e.device_id);
   const area_id=e.area_id??device?.area_id??null;
-  return {entity_id:e.entity_id,name:e.name??state?.attributes?.friendly_name??e.original_name??e.entity_id,area_id,areaName:areas.find(a=>a.area_id===area_id)?.name??'Ohne Raum',options:state?.attributes?.options??[]};
+  return {entity_id:e.entity_id,name:e.name??state?.attributes?.friendly_name??e.original_name??e.entity_id,area_id,areaName:areas.find(a=>a.area_id===area_id)?.name??'Ohne Raum',options:thermostatOptions(state?.attributes?.options)};
  });
 }
 export async function readInventory(request=readCommand){

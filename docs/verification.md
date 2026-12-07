@@ -47,3 +47,7 @@ Browserprüfung der getrennten Demo: Tankfüllhöhe gespeichert und Berechnung/H
 ## Diagnose aus der Erfassung entfernen – 0.1.4 (2026-12-07)
 
 27 native Tests weiterhin bestanden; Browserprüfung in getrennter Demo: Diagnose in normaler URL unsichtbar, nur mit diagnostics=1 unter der Historie erreichbar. Statusbutton bestätigt den Prüfzeitpunkt sichtbar und erklärt, dass kein Sensorabruf ausgelöst wurde. Testinstanz beendet. Keine Änderung der HA-Verbindung oder Archivlogik; echte HA-Abnahme weiterhin offen.
+
+## Drehreglerskala und Gruppenüberschriften – 0.1.5 (2026-12-07)
+
+30 native Tests bestanden. Neue Tests zuerst fehlgeschlagen: Viertelskala inklusive 0/Frostschutz, Dezimalschreibweisen, unzulässige Bruchteile/Grenzen und Dublettenschutz; fehlende oder abweichende HA-Skalen nicht ersetzen. Browserprüfung auf separatem Loopback-Port mit künstlichen Daten: Überschriften innerhalb der Karten visuell geprüft, alle 19 Positionen vorhanden; 2,25 gespeichert und in Historie angezeigt, beim Bearbeiten korrekt vorbelegt und zu Frostschutz korrigiert, Original erhalten. Bestehende Nutzerinstanz auf Port 8100 nicht beendet; eigene zusätzliche Testinstanz geschlossen. Keine echte HA-/Geräte-/Mobilabnahme oder Heizungssteuerung.

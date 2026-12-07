@@ -48,6 +48,12 @@ Personenvorbelegung: mit vertrauenswürdigem X-Remote-User-Id wird Displayname, 
 
 Thermostatdiagnose seit 0.1.2: lokale fehlende HA-Verbindung, unerreichbare HA-Instanz, fehlende Zuordnung und fehlende gültige Stellungen werden getrennt angezeigt. Nur Heizkörper mit verfügbaren Optionen werden auswählbar. Ohne nutzbares Inventar keine leeren Dropdowns, Speichern gesperrt. Kein erfundenes lokales Haushaltsinventar, keine zusätzliche Stammdatenpflege und keine automatische produktive Einrichtung.
 
+Seit 0.1.5 bildet die manuelle Drehregler-Erfassung die bestätigte Standardskala ab: 0, * (Frostschutz), 1 bis 5 in 0,25-Schritten, insgesamt 19 Positionen. Einfache Dropdownauswahl, Dezimalkomma in UI/Historie, kanonische Zeichenfolgen mit Dezimalpunkt intern. 0 und Frostschutz bleiben verschieden. Keine Temperaturableitung aus Skalenwerten. Vorhandene Originaleinträge werden nicht umgeschrieben; beim Bearbeiten werden ältere Aus-/Frostschutz-/Dezimalschreibweisen erkannt. Dublettenschutz vergleicht dieselbe Stellung auch bei anderer Dezimalschreibweise.
+
+HA bleibt führend für Identität und Raumzuordnung. Eine vollständige kompatible Standard-Optionsskala mit 1/2/3/4/5 wird für die manuelle App-Beobachtung um die Viertelmarken sowie 0/Frostschutz ergänzt, auch wenn der HA-Helfer bisher nur grobe Werte anbietet. Das verändert weder die Optionen noch den Zustand des Helfers. Fehlende, unvollständige oder abweichende benannte Skalen werden nicht als Standardskala ersetzt. Serverseitige Validierung und Oberfläche verwenden dieselbe Skalenregel; unzulässige Zwischenwerte wie 2,3/5,25 werden für die Standardskala abgelehnt. Echte Helfer und Gerätemodelle weiterhin in HA-Abnahme prüfen.
+
+Die sieben Messgruppen sind als zugänglich benannte Gruppen mit Überschrift innerhalb der Karten umgesetzt, ohne Überschrift in der Rahmenlinie.
+
 Seit 0.1.3 gibt es eine ausdrücklich getrennte Demo via src/demo.mjs auf Loopback-Port 8100. Künstliches Inventar/Tank, SQLite :memory:, keine Optionen-/Datendateien und kein Archivjob. Demo-Banner und eigene Serverversion sind immer sichtbar. Der normale Server bleibt auf 8099 mit vorhandener Datenbank und privater Konfiguration. Tankkonfiguration wird vor Eingabe validiert; ohne gültige Werte gesperrtes Speichern und HTTP 409 bei direktem Versuch. Bekannte Validierungsfehler haben verständliche, kontrollierte Meldungen. Fehlende Serverversion im Bootstrap zeigt einen alten Prozess an und sperrt neue Eingaben bis zum Neustart.
 
 ## Recorder-Nachholung geprüft, noch nicht aktiviert

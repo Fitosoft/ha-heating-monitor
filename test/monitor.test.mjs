@@ -46,6 +46,17 @@ test('thermostats record changes only against HA inventory; correction preserves
     assert.equal(m.history('thermostat').length,2);
   } finally {m.close();}
 });
+test('standard rotary observations accept quarter marks, keep off/frost distinct and reject arbitrary fractions',()=>{
+ const m=new Monitor(':memory:'),radiators=[{entity_id:'input_select.heizung_hk_demo',options:['Aus','1','2','3','4','5']}];
+ const base={kind:'thermostat',observedAt:at,entityId:radiators[0].entity_id};
+ try{
+  for(const [id,value]of [['q1','0'],['q2','*'],['q3','2,25'],['q4','2.5'],['q5','2.75'],['q6','5']])m.save({...base,id,value},{radiators});
+  assert.equal(m.history('thermostat')[0].value,'5');assert.equal(m.history('thermostat')[3].value,'2.25');
+  assert.throws(()=>m.save({...base,id:'bad-quarter',value:'2.3'},{radiators}),/Heizkörper/);
+  assert.throws(()=>m.save({...base,id:'bad-range',value:'5.25'},{radiators}),/Heizkörper/);
+  assert.throws(()=>m.save({...base,id:'duplicate',value:'5,00'},{radiators}),/Änderung/);
+ }finally{m.close();}
+});
 test('generic tank geometry, offsets and reserves, no forecast',()=>{
   assert.deepEqual(tank(50,{height:100,litresPerCm:10,offset:-5,unusable:100,reserve:200,buffer:50}),{correctedHeight:45,total:450,usable:350,aboveReserve:100});
   assert.throws(()=>tank(101,{height:100,litresPerCm:10,offset:0,unusable:0,reserve:0,buffer:0}),/Tank/);

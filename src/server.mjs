@@ -22,7 +22,7 @@ export function createApp({monitor,local=false,tankConfig,loadInventory=readInve
  if(demo&&!local)throw Error('Demo nur lokal verfügbar');
  let tankConfigured=false;try{tank(Math.max(0,-tankConfig.offset),tankConfig);tankConfigured=true;}catch{}
  const csrf=randomBytes(32).toString('hex');let radiators=[],inventoryStatus='Noch nicht geladen';
- const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/form.mjs':['form.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
+ const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/form.mjs':['form.mjs','text/javascript; charset=utf-8'],'/thermostat.mjs':['thermostat.mjs','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8']};
  return createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'");

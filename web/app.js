@@ -1,4 +1,5 @@
 import {formDefaults,correctionTimes,measurementGroups,observedConfiguration,viennaCandidates,resolveViennaTime} from './form.mjs';
+import {thermostatLabel,thermostatValue} from './thermostat.mjs';
 let kind='measurement',bootstrap,radiators=[],requestId=crypto.randomUUID(),editing=null,renderVersion=0,referenceTime=null;
 const $=id=>document.getElementById(id), time=value=>new Date(value).toLocaleString('de-AT',{timeZone:'Europe/Vienna'});
 function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
@@ -41,7 +42,7 @@ async function render(row=null){
   $('fields').append(node('p','Alle Angaben sind optional. Eine Auswahl bedeutet: für diese Beobachtung abgelesen. Ein angezeigter letzter Stand wird nicht automatisch neu erfasst.'));
   const groups=row?.values?.valveScale!==undefined?[...measurementGroups,{title:'Historischer Zusatzwert',fields:[['valveScale','SQS3 Skalenwert (nicht mehr Teil neuer Messungen)']]}]:measurementGroups;
   for(const group of groups){
-   const section=node('fieldset');section.append(node('legend',group.title));$('fields').append(section);
+   const section=node('section'),heading=node('h3',group.title);section.className='measurement-group';heading.id='group-'+group.fields[0][0];section.setAttribute('role','group');section.setAttribute('aria-labelledby',heading.id);section.append(heading);$('fields').append(section);
    for(const [key,label]of group.fields){
     const definition=bootstrap.fields.find(f=>f[0]===key);if(!definition)continue;
     const [,,range,max]=definition;
@@ -67,9 +68,9 @@ async function render(row=null){
     const select=addField('radiator','Raum · Heizkörper',[]);select.required=true;
     for(const r of radiators)select.append(new Option(`${r.areaName} · ${r.name}`,r.entity_id));
     const value=addField('position','Neue Stellung',[]);value.required=true;
-    const positions=()=>{value.replaceChildren(new Option('Bitte wählen',''));for(const p of radiators.find(r=>r.entity_id===select.value)?.options??[])value.append(new Option(p,p));};
+    const positions=()=>{value.replaceChildren(new Option('Bitte wählen',''));for(const p of radiators.find(r=>r.entity_id===select.value)?.options??[])value.append(new Option(thermostatLabel(p),p));};
     select.addEventListener('change',positions);
-    if(row){select.value=row.entityId;positions();value.value=row.value;}
+    if(row){select.value=row.entityId;positions();value.value=thermostatValue(row.value);}
     $('save').disabled=!canSave();
    }
   }catch(e){if(version!==renderVersion)return;$('status').textContent=e.message;}
@@ -82,7 +83,7 @@ async function history(version){
  for(const row of rows){
   const a=node('article');a.append(node('strong',time(row.observedAt)),node('small','Erfasst: '+time(row.capturedAt)));
   if(row.values)for(const [key,value]of Object.entries(row.values))a.append(node('p',`${bootstrap.fields.find(f=>f[0]===key)?.[1]??key}: ${value}`));
-  if(row.kind==='thermostat')a.append(node('p',`${row.name}: ${row.value}`));
+  if(row.kind==='thermostat')a.append(node('p',`${row.name}: ${thermostatLabel(row.value)}`));
   if(row.kind==='tank')a.append(node('p',`Füllhöhe: ${row.height} cm`));
   if(row.calculated)a.append(node('p',calculation(row.calculated)));
   if(row.note)a.append(node('p',row.note));

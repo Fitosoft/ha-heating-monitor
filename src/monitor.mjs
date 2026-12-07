@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import {thermostatOptions,thermostatValue} from '../web/thermostat.mjs';
 
 // Bounds validate transcription, never indicate safe operating limits.
 export const fields = [
@@ -92,8 +93,9 @@ export class Monitor {
       e.height=input.height;e.calibration={...calibration};e.calculated=tank(e.height,calibration);
     }else if(kind==='thermostat'){
       const r=radiators.find(r=>r.entity_id===input.entityId);
-      if(!r||!r.options.includes(input.value))throw Error('Heizkörper oder Stellung ungültig');
-      e.entityId=input.entityId;e.value=input.value;
+      const value=thermostatValue(input.value);
+      if(!r||!thermostatOptions(r.options).includes(value))throw Error('Heizkörper oder Stellung ungültig');
+      e.entityId=input.entityId;e.value=value;
       e.areaId=r.area_id??null;e.name=r.name??r.entity_id;
     }else throw Error('Art ungültig');
     const payload=JSON.stringify(e),existing=this.db.prepare('SELECT payload FROM records WHERE id=?').get(e.id);
@@ -102,7 +104,7 @@ export class Monitor {
       const rows=this.history('thermostat',100000),superseded=new Set(rows.map(r=>r.supersedes));
       const previous=rows.filter(r=>!superseded.has(r.id)&&r.entityId===e.entityId).sort((a,b)=>b.observedAt.localeCompare(a.observedAt))[0];
       if(previous&&e.observedAt<previous.observedAt&&!e.supersedes)throw Error('Historische Thermostatänderung benötigt Korrekturbezug');
-      if(previous?.value===e.value&&!e.supersedes)throw Error('Keine Änderung der Thermostatstellung');
+      if(previous&&thermostatValue(previous.value)===e.value&&!e.supersedes)throw Error('Keine Änderung der Thermostatstellung');
     }
     this.db.prepare('INSERT INTO records(id,kind,observed_at,captured_at,payload) VALUES(?,?,?,?,?)').run(e.id,kind,e.observedAt,new Date().toISOString(),payload);
     return e;

@@ -12,5 +12,5 @@ export function thermostatOptions(options){
 }
 export function thermostatLabel(value){
  const normalized=thermostatValue(value);
- return normalized==='0'?'0 · Aus':normalized==='*'?'❄ Frostschutz (*)':String(normalized).replace('.',',');
+ return normalized==='0'?'0 · Aus':normalized==='*'?'❄ Frostschutz':String(normalized).replace('.',',');
 }

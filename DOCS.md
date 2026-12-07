@@ -24,7 +24,7 @@ HA verwaltet /data/options.json. tank_json ist eine JSON-Zeichenfolge mit height
 {"height":100,"litresPerCm":10,"offset":0,"unusable":100,"reserve":200,"buffer":50}
 ```
 
-Keine reale Tankkalibrierung ist im Code hinterlegt. Ohne Konfiguration wird Tankerfassung abgelehnt. Jeder Tankdatensatz erhält die verwendete Konfiguration. Historische Kalibrierungsperioden/Lieferungen sind Aufgabe des noch ausstehenden Importers, nicht dieser aktuellen Eingabe.
+Keine reale Tankkalibrierung ist im Code hinterlegt. Ohne Konfiguration wird Tankerfassung abgelehnt. Jeder Tankdatensatz erhält die verwendete Konfiguration. Historische Kalibrierungsperioden und Lieferkontext werden beim privaten Import mitgeführt; die aktuelle Eingabe verwendet die aktuelle Konfiguration.
 
 archive_entities ist eine private Liste zusätzlicher Messentitäten aus sensor, binary_sensor, input_select oder climate (Standard leer). archive_discovery ist in der HA-App standardmäßig true; mit vorhandenem Supervisor-Zugang werden Sensoren mit Entity-Label „Heizung – Raumklima“ und input_select.heizung_hk_* mit Entity-Label „Heizung – Heizkörper“ automatisch ergänzt. Deaktivierte Registry-Einträge werden nicht automatisch gewählt. Es werden nur diese freigegebenen und explizit konfigurierten Daten gespeichert, nicht das vollständige HA-Inventar.
 
@@ -62,7 +62,20 @@ Offizielle REST-Dokumentation bietet GET /api/history/period/<timestamp> mit fil
 
 ## Migration und Sicherung
 
-Private CSV-Originale ausschließlich außerhalb dieses Repos aufbewahren. Noch kein Bestandsimport implementiert. Nächster Schritt: Parser-Roundtrip und Feldmapping, Datum ohne erfundene Uhrzeit, Originalwortlaut/Unsicherheit aus Bemerkungen, Mengen und historische Kalibrierung erhalten. Vorschau, ausdrückliche Importbestätigung, atomare Transaktion und wiederholbarer Import ohne Dubletten. Historische Reichweiten nicht weiterverwenden. Vor echten Daten erst synthetisch und auf privater Kopie prüfen.
+Private CSV-Originale extern oder im ignorierten Verzeichnis private/ aufbewahren. Niemals veröffentlichen. src/migrate.mjs bietet preview und apply, ausschließlich lokal per CLI, ohne HTTP-Import. Vorschau enthält private Rohdaten und muss privat bleiben. Originale unverändert sichern.
+
+preview --measurements <csv> --oil <csv> --config <json> --out <neue-private-vorschau.json>
+
+Private Konfiguration: tank wie oben, calibrations als [{from:"YYYY-MM-DD",until:"YYYY-MM-DD",offset:Zahl},...] mit inklusivem Beginn/exklusivem Ende und genau einer gültigen Periode je Tankdatum. context optional für bestätigte Lieferdaten mit Herkunft/Qualität; diese werden im Importmanifest bewahrt, noch nicht für Verbrauchsprognosen verwendet.
+
+Mapping: Messprotokollspalten und ausdrücklich benannte Werte in Bemerkungen; rohe Spalten, Reihenfolge, Bemerkungen und Zeilenhash bleiben je Datensatz erhalten. Unbekannte Zahlen und mehrdeutige Anzeigen werden markiert, nicht als Messwerte erfunden. Tag-/Nacht-Sollkonfiguration bleibt im Original, nicht als aktuelle Raum-Soll-Beobachtung umgedeutet. Öl-Originalmengen und alte Reichweiten bleiben Quellbelege; operative Mengen werden getrennt mit datierter Kalibrierung berechnet. Gemessene Tankhöhe aus einem Messprotokoll wird als verknüpfte Tankansicht derselben Beobachtung übernommen. Datum ohne Uhrzeit bleibt observedDate/timePrecision=date; auch beim Bearbeiten. Keine Reihenfolge innerhalb dieses Tages behaupten.
+
+Nach Prüfung aller Warnungen und ausdrücklicher Bestätigung:
+apply --plan <vorschau.json> --database <private.sqlite> --confirm <voller-fingerprint> --backup <neue-sicherung.sqlite>
+
+CLI mit node src/migrate.mjs starten. Dateipfade privat wählen. Vorschau wird nicht überschrieben; apply erfordert identischen Fingerabdruck. Geänderter Inhalt verlangt neue Vorschau. Vor Änderung einer nichtleeren Datenbank erstellt VACUUM INTO eine konsistente neue SQLite-Sicherung. Import in einer Transaktion; ID-Konflikt rollt sämtliche Einträge zurück. Bestätigter identischer Batch wiederholbar ohne Dubletten; kein automatischer Sync. Historische Quellzeiten und heutige Import-Erfassungszeit getrennt. Bestehende Datensätze nicht umschreiben. Für echte Übernahme App stoppen und Originaldaten, Vorschau, Warnungen und Sicherungsziel vorher prüfen. Zunächst auf separater privater Datenbank testen.
+
+CSV-Link unter der Historie exportiert alle Einträge der gewählten Maske inklusive Originalen/Korrekturen und Herkunft, nicht nur die angezeigten letzten 100. UTF-8-BOM, Komma als Trennzeichen, RFC-Quoting; strukturierte Metadaten als JSON-Zellen. Formelauslösende Textzellen erhalten ein führendes Apostroph für Tabellenprogramme. Export ist ein Analyseformat, kein verlustfreier Datenbank- oder Quellenersatz; DB und Originaldateien bleiben Sicherungsgrundlage.
 
 Kaltbackup: App sauber stoppen, Datenbankdatei privat sichern, Kopie in separatem Verzeichnis mit gleicher App-Version öffnen, Integritätsprüfung und Datensatzvergleich durchführen. Native Tests belegen eine geschlossene SQLite-Kopie, nicht das reale HA-Backupsystem. Vor Installation bestehende HA-Sicherung erstellen und Rückweg/Restore testen. Keine Produktivinstallation durch diesen Entwicklungsstand.
 

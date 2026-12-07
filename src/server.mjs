@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {Monitor,fields,configKeys,tank} from './monitor.mjs';
 import {readInventory} from './ha.mjs';
 import {startArchive} from './archive.mjs';
+import {writeCsv} from './csv.mjs';
 
 export function trustedPeer(address,local){return (local?['127.0.0.1','::1']:['172.30.32.2']).includes(address?.replace(/^::ffff:/,''));}
 export function userIdentity(headers,local){
@@ -46,6 +47,12 @@ export function createApp({monitor,local=false,tankConfig,loadInventory=readInve
    if(req.method==='GET'&&url.pathname==='/api/history'){
     const kind=url.searchParams.get('kind');if(!['measurement','thermostat','tank'].includes(kind))return send(400,{error:'Art ungültig'});
     return send(200,monitor.history(kind));
+   }
+   if(req.method==='GET'&&url.pathname==='/api/export'){
+    const kind=url.searchParams.get('kind');if(!['measurement','thermostat','tank'].includes(kind))return send(400,{error:'Art ungültig'});
+    const columns=['id','kind','observedAt','observedDate','timePrecision','capturedAt','source','actor','submittedBy','supersedes','note','entityId','name','areaId','value','height',...fields.map(f=>f[0]),'fieldTimes','calculated','calibration','provenance'];
+    const rows=monitor.history(kind,-1).map(row=>columns.map(key=>{const value=row.values?.[key]??row[key];return value&&typeof value==='object'?JSON.stringify(value):value;}));
+    res.writeHead(200,{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="heating-${kind}.csv"`});return res.end('\ufeff'+writeCsv([columns,...rows],{spreadsheetSafe:true}));
    }
    if(req.method==='POST'&&url.pathname==='/api/records'){
     const supplied=String(req.headers['x-csrf-token']??'');

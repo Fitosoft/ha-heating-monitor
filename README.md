@@ -2,7 +2,7 @@
 
 Frühes Grundgerüst einer lesenden Home-Assistant-App: Heizungsbeobachtungen erfassen, Thermostatänderungen protokollieren und Tankstände berechnen. Keine Heizungssteuerung.
 
-Version 0.1.5 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
+Version 0.2.0 ist ein Entwicklungsstand, noch nicht für die produktive Installation abgenommen.
 
 - Drei getrennte mobile Eingaben, 20 aktive optionale Messfelder nach Ableseort gruppiert, Taupunkt und Spreizung getrennt berechnet. Historische SQS3-Werte bleiben erhalten.
 - SQLite unter `/data/heating.sqlite`, Originale und Korrekturen bleiben erhalten.
@@ -31,6 +31,10 @@ Es ist kein npm nötig. Falls Node nicht im Suchpfad liegt, die verwendbare node
 
 Die lokale Standardinstanz ist noch nicht mit Home Assistant verbunden. Deshalb stehen echte Räume, Heizkörper, gültige Thermostatstellungen und Benutzeridentität erst nach der HA-Anbindung zur Verfügung. Die App zeigt den Grund an und sperrt die Thermostaterfassung statt leerer Auswahllisten.
 
+## CSV und private Migration
+
+Unter der Historie kann jede Maske vollständig als CSV heruntergeladen werden. Die private historische Übernahme bietet zuerst eine prüfbare Vorschau und einen getrennten Probelauf, dann eine ausdrücklich bestätigte Transaktion mit Sicherung. [Ablauf, Konfiguration und Grenzen](DOCS.md#migration-und-sicherung). Kein automatischer Import in bestehende Datenbanken.
+
 ## Alle Masken ohne HA ausprobieren
 
 ```powershell
@@ -51,6 +55,6 @@ Die normale Erfassungsansicht enthält keine Archivbox und keinen manuellen Aktu
 
 ## Nächste Schritte
 
-Visuelle Mobil-/Familienprüfung, echte HA-Registries und Ingress testen; private einmalige Bestandsmigration mit Vorschau, Bestätigung und Restore; CSV-Export, zugängliche Korrekturhilfe und Dashboard. Recorder-Nachholung separat verifizieren. Direkte iPhone-Kurzbefehle brauchen einen geprüften Authentifizierungsweg; die API wird dafür nicht geöffnet.
+Visuelle Mobil-/Familienprüfung, echte HA-Registries und Ingress testen; private einmalige Bestandsmigration mit Vorschau, Bestätigung und Restore; Dashboard und abschließende Familienabnahme der Korrekturhilfe. Recorder-Nachholung separat verifizieren. Direkte iPhone-Kurzbefehle brauchen einen geprüften Authentifizierungsweg; die API wird dafür nicht geöffnet.
 
 Später: Erinnerungen/Alexa mit Ruhezeiten, saisonales Ölmodell, Verbrauchsauswertung, weitere Sensoren und optionale lokale Kameralesung. Keine dieser Ideen ist bereits umgesetzt.

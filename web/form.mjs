@@ -1,4 +1,5 @@
 export function formDefaults(row,user,now=new Date()){
+ if(row?.timePrecision==='date')return {localTime:row.observedDate,offset:'',actor:row.actor??'',note:row.note??'',supersedes:row.id};
  const date=row?new Date(row.observedAt):now;
  const p=Object.fromEntries(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3,hourCycle:'h23',timeZoneName:'longOffset'}).formatToParts(date).map(p=>[p.type,p.value]));
  const milliseconds=date.getUTCMilliseconds()?'.'+p.fractionalSecond:'';

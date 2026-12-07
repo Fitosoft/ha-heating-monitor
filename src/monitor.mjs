@@ -31,6 +31,10 @@ export function derived(v){
   }
   return result;
 }
+export function calendarDate(value){
+  if(typeof value!=='string'||!/^\d{4}-\d\d-\d\d$/.test(value))throw Error('Datum ungültig');
+  instant(value+'T00:00:00Z');return value;
+}
 export function tank(height,c){
   if(!c||!['height','litresPerCm','offset','unusable','reserve','buffer'].every(k=>Number.isFinite(c[k]))||c.height<=0||c.litresPerCm<=0||c.unusable<0||c.reserve<0||c.buffer<0||!Number.isFinite(height))throw Error('Tankkonfiguration fehlt oder ist ungültig');
   const correctedHeight=height+c.offset;
@@ -47,7 +51,7 @@ export class Monitor {
     this.db.exec(`BEGIN; CREATE TABLE IF NOT EXISTS records(seq INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, observed_at TEXT NOT NULL, captured_at TEXT NOT NULL, payload TEXT NOT NULL); PRAGMA user_version=1; COMMIT;`);
     this.db.exec('CREATE TABLE IF NOT EXISTS sensor_archive(entity_id TEXT NOT NULL, slot INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(entity_id,slot));');
   }
-  history(kind,limit=100){return this.db.prepare('SELECT payload,captured_at FROM records WHERE kind=? ORDER BY seq DESC LIMIT ?').all(kind,limit).map(r=>({...JSON.parse(r.payload),capturedAt:r.captured_at}));}
+  history(kind,limit=100){return this.db.prepare('SELECT payload,captured_at FROM records WHERE kind=? ORDER BY observed_at DESC,seq DESC LIMIT ?').all(kind,limit).map(r=>({...JSON.parse(r.payload),capturedAt:r.captured_at}));}
   latestConfig(){
     const result={};
     const superseded=new Set(this.db.prepare('SELECT payload FROM records').all().map(r=>JSON.parse(r.payload).supersedes).filter(Boolean));
@@ -58,11 +62,13 @@ export class Monitor {
     }
     return result;
   }
-  save(input,{radiators=[],tankConfig}={}){
+  save(input,{radiators=[],tankConfig,imported=false}={}){
     if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Eingabe ungültig');
     if(typeof input.id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(input.id))throw Error('ID ungültig');
     const kind=input.kind??'measurement';
-    const e={id:input.id,kind,observedAt:instant(input.observedAt),source:'manual'};
+    const dateOnly=input.timePrecision==='date'&&(imported||!!input.supersedes)&&kind==='tank';
+    const e={id:input.id,kind,...(dateOnly?{observedDate:calendarDate(input.observedDate),timePrecision:'date'}:{observedAt:instant(input.observedAt)}),source:imported?'legacy-import':'manual'};
+    if(imported)e.provenance=structuredClone(input.provenance);
     if(input.actor!==undefined){if(typeof input.actor!=='string'||input.actor.length>100)throw Error('Person ungültig');e.actor=input.actor;}
     if(input.submittedBy!==undefined){if(typeof input.submittedBy!=='string'||input.submittedBy.length>100)throw Error('Benutzer ungültig');e.submittedBy=input.submittedBy;}
     if(input.note!==undefined){if(typeof input.note!=='string'||input.note.length>4000)throw Error('Bemerkung zu lang');e.note=input.note;}
@@ -106,7 +112,7 @@ export class Monitor {
       if(previous&&e.observedAt<previous.observedAt&&!e.supersedes)throw Error('Historische Thermostatänderung benötigt Korrekturbezug');
       if(previous&&thermostatValue(previous.value)===e.value&&!e.supersedes)throw Error('Keine Änderung der Thermostatstellung');
     }
-    this.db.prepare('INSERT INTO records(id,kind,observed_at,captured_at,payload) VALUES(?,?,?,?,?)').run(e.id,kind,e.observedAt,new Date().toISOString(),payload);
+    this.db.prepare('INSERT INTO records(id,kind,observed_at,captured_at,payload) VALUES(?,?,?,?,?)').run(e.id,kind,e.observedAt??e.observedDate,new Date().toISOString(),payload);
     return e;
   }
   close(){this.db.close();}

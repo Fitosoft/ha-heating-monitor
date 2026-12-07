@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – 2026-12-07
+
+- CSV-Download je Maske mit allen Originalen und Korrekturen, Zeitpräzision und Formelschutz.
+- Privater CSV-Import mit überprüfbarer Vorschau, Fingerabdruckbestätigung, historischer Tankkalibrierung, Transaktion, Sicherung und Dublettenschutz.
+- Originalspalten und Bemerkungen erhalten; unklare Anzeigen nicht als sichere Messwerte übernehmen. Reine Datumsangaben ohne erfundene Uhrzeit anzeigen und korrigieren.
+- Frostschutz nur noch mit Schneeflocke beschriften.
+
 ## 0.1.5 – 2026-12-07
 
 - Standardskala analoger Thermostate um 0, getrennten Frostschutz und Viertelmarken zwischen 1 und 5 ergänzen; auch in der Demo. Keine Viertelwerte zwischen 0/Frostschutz/1.

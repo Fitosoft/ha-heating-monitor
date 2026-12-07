@@ -51,3 +51,9 @@ Browserprüfung der getrennten Demo: Tankfüllhöhe gespeichert und Berechnung/H
 ## Drehreglerskala und Gruppenüberschriften – 0.1.5 (2026-12-07)
 
 30 native Tests bestanden. Neue Tests zuerst fehlgeschlagen: Viertelskala inklusive 0/Frostschutz, Dezimalschreibweisen, unzulässige Bruchteile/Grenzen und Dublettenschutz; fehlende oder abweichende HA-Skalen nicht ersetzen. Browserprüfung auf separatem Loopback-Port mit künstlichen Daten: Überschriften innerhalb der Karten visuell geprüft, alle 19 Positionen vorhanden; 2,25 gespeichert und in Historie angezeigt, beim Bearbeiten korrekt vorbelegt und zu Frostschutz korrigiert, Original erhalten. Bestehende Nutzerinstanz auf Port 8100 nicht beendet; eigene zusätzliche Testinstanz geschlossen. Keine echte HA-/Geräte-/Mobilabnahme oder Heizungssteuerung.
+
+## Phase-03-Vorbereitung 07.12.2026 – 0.2.0
+
+39 native Tests auf Node 24.22.3 bestanden. Neue CSV-/Import-/Exporttests zuerst fehlgeschlagen, anschließend implementiert. Synthetisch geprüft: CSV-Quoting/Multiline/BOM, 0 vs. fehlend, Formelschutz, Export über 100 Einträge, Originalbelege/Unsicherheit, datierte Kalibrierung, Datum ohne Uhrzeit und Korrektur, Fingerabdruckprüfung, idempotenter Import, atomarer Rollback bei ID-Konflikt und Wiederöffnung der Sicherung mit integrity_check=ok. Öffentliche Tests ausschließlich künstlich.
+
+Zusätzlicher privater Probelauf auf separater Datenbank mit anschließendem Kaltkopie-Restore und unveränderter Bestandsdatenbank; Details ausschließlich privat dokumentiert. Kein Bestandsimport oder Live-HA-Nachweis. HA-Adresse aus dieser Umgebung nicht auflösbar; Ingress/Benutzer, reale Entitäten und mindestens zwei Archivintervalle bleiben offen. Keine neue visuelle Browserabnahme für CSV-/Datumsänderungen, kein ARM-/Containerbau oder produktiver Einsatz.

@@ -14,6 +14,7 @@ function addField(key,label,options,min,max,parent=$('fields')){
  l.append(input);parent.append(l);return input;
 }
 function timeChoice(){
+ if(editing?.timePrecision==='date'){$('timeChoice').hidden=true;$('timeOccurrence').required=false;return;}
  const candidates=viennaCandidates($('observedAt').value),select=$('timeOccurrence');
  const ambiguous=candidates.length===2&&!candidates.includes(referenceTime);
  $('timeChoice').hidden=!ambiguous;select.required=ambiguous;
@@ -35,7 +36,9 @@ async function render(row=null){
  const version=++renderVersion;editing=row;if(row)kind=row.kind;
  $('fields').replaceChildren();$('status').textContent='';$('calculated').textContent='';$('title').textContent={measurement:'Messprotokoll',thermostat:'Thermostatänderung',tank:'Tankstand'}[kind];
  const defaults=formDefaults(row,bootstrap.actor);
- $('observedAt').value=defaults.localTime;referenceTime=new Date(defaults.localTime+defaults.offset).toISOString();timeChoice();$('supersedes').value=defaults.supersedes;
+ $('observedAt').type=row?.timePrecision==='date'?'date':'datetime-local';
+ $('observedAt').value=defaults.localTime;referenceTime=row?.timePrecision==='date'?null:new Date(defaults.localTime+defaults.offset).toISOString();timeChoice();$('supersedes').value=defaults.supersedes;
+ $('export').href='api/export?kind='+kind;
  $('actor').value=defaults.actor;$('note').value=defaults.note;requestId=crypto.randomUUID();
  $('editHint').hidden=!row;$('cancelEdit').hidden=!row;$('save').textContent=row?'Korrektur speichern':'Speichern';environment();$('save').disabled=!canSave();
  if(kind==='measurement'){
@@ -81,7 +84,8 @@ async function history(version){
  const rows=await api('api/history?kind='+kind);if(version!==renderVersion)return;$('history').replaceChildren();
  const replaced=new Set(rows.map(row=>row.supersedes).filter(Boolean));
  for(const row of rows){
-  const a=node('article');a.append(node('strong',time(row.observedAt)),node('small','Erfasst: '+time(row.capturedAt)));
+  const a=node('article');a.append(node('strong',row.timePrecision==='date'?row.observedDate+' · Uhrzeit nicht erfasst':time(row.observedAt)),node('small','Erfasst: '+time(row.capturedAt)));
+  if(row.source==='legacy-import')a.append(node('small',row.provenance?.projection?'Historischer Tankstand aus demselben Messprotokoll.':'Aus privatem Original importiert.'));
   if(row.values)for(const [key,value]of Object.entries(row.values))a.append(node('p',`${bootstrap.fields.find(f=>f[0]===key)?.[1]??key}: ${value}`));
   if(row.kind==='thermostat')a.append(node('p',`${row.name}: ${thermostatLabel(row.value)}`));
   if(row.kind==='tank')a.append(node('p',`Füllhöhe: ${row.height} cm`));
@@ -106,7 +110,7 @@ $('cancelEdit').addEventListener('click',()=>render().catch(e=>$('status').textC
 $('entry').addEventListener('submit',async event=>{
  event.preventDefault();if(!canSave())return;$('save').disabled=true;
  try{
-  const entry={id:requestId,kind,observedAt:resolveViennaTime($('observedAt').value,$('timeOccurrence').value||referenceTime)};
+  const entry={id:requestId,kind,...(editing?.timePrecision==='date'?{observedDate:$('observedAt').value,timePrecision:'date'}:{observedAt:resolveViennaTime($('observedAt').value,$('timeOccurrence').value||referenceTime)})};
   entry.actor=$('actor').value;if($('note').value)entry.note=$('note').value;if($('supersedes').value)entry.supersedes=$('supersedes').value;
   if(kind==='measurement'){
    entry.values={};entry.confirmed=[];

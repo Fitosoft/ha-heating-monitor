@@ -9,6 +9,6 @@
 <div id="fields"></div><label>Person (optional)<input id="actor" maxlength="100"></label><label>Bemerkung<input id="note" maxlength="4000"></label>
 <input id="supersedes" type="hidden"><p id="editHint" hidden>Korrektur der ausgewählten Beobachtung. Das Original bleibt erhalten.</p>
 <output id="calculated"></output><button type="submit" id="save">Speichern</button><button type="button" id="cancelEdit" hidden>Bearbeiten abbrechen</button></form>
-<h2>Letzte Einträge</h2><p>Originale und Korrekturen bleiben sichtbar.</p><div id="history"></div>
+<h2>Letzte Einträge</h2><p>Originale und Korrekturen bleiben sichtbar. <a id="export" href="api/export?kind=measurement" download>Alle Einträge dieser Maske als CSV</a></p><div id="history"></div>
 <details id="diagnostics" hidden><summary>Technische Diagnose</summary><p>Diese Anzeige liest nur den vorhandenen Archivstatus. Sie stellt keine HA-Verbindung her und startet keinen Sensorabruf.</p><p id="archiveState"></p><button id="refreshArchive" type="button">Diagnosestatus neu lesen</button><p id="diagnosticsChecked" role="status" aria-live="polite"></p></details>
 </main></body></html>
